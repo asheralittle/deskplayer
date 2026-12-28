@@ -82,16 +82,24 @@ button[disabled]{opacity:.35;pointer-events:none}
   #info{height:max(var(--side),min(100dvh - 24px,330px))}
 }
 @media (orientation:portrait){
-  #stage{--side:min(100vw - 56px,100dvh - 370px,560px);grid-template-rows:auto minmax(0,1fr);justify-items:center;padding:calc(max(4px,var(--sat)) + 32px) 28px max(12px,var(--sab))}
-  #info{width:100%;max-width:560px}
-  #info header{order:2;justify-content:center}
-  /* Title and progress sit under the cover; the buttons float evenly between them and the icons */
-  #mid{justify-content:flex-start;padding-top:clamp(8px,8.5dvh - 36px,38px)}
-  #controls{margin-block:auto}
+  /* Everything stacks in one column. The spacer rows share the leftover height, so the gaps look
+     equal on every phone (the ones beside buttons are smaller because buttons have built-in padding) */
+  #stage{--side:min(100vw - 56px,var(--full,100dvh) - 370px,560px);justify-items:center;padding:max(6px,var(--sat)) 28px max(14px,var(--sab));
+    grid-template:minmax(8px,1fr) auto minmax(8px,1fr) auto minmax(6px,.34fr) auto minmax(4px,.8fr) auto minmax(2px,.62fr) auto/minmax(0,1fr)}
+  #info,#mid{display:contents}
+  #panel{grid-row:2}
+  #words{grid-row:4}
+  #scrub{grid-row:6}
+  #controls{grid-row:8}
+  #info header{grid-row:10}
+  #words,#scrub,#controls,#info header{width:100%;max-width:560px}
+  #controls{gap:clamp(8px,5.5vw,40px)}
+  #controls button{width:92px;height:84px}
+  #controls svg{width:60px;height:60px}
+  #controls #b-play svg{width:76px;height:76px}
   #stage[data-corner=clock] #corner,#stage[data-corner=none] #corner{display:none}
-  #extras{gap:clamp(8px,8vw,48px)}
+  #extras{flex:1;justify-content:space-between;margin:0 -10px} /* icons line up with the edges of the cover */
 }
-
 @media (orientation:landscape) and (max-height:380px),(max-width:340px){
   #controls button{height:56px;width:70px}#controls svg{width:44px;height:44px}#controls #b-play svg{width:54px;height:54px}
   #tuner{height:46px}#mid{gap:6px}#b-save,#b-shuffle{width:40px;height:40px}#mini{width:52px;height:52px}

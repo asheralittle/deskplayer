@@ -133,7 +133,11 @@ function fit() { // one line if it nearly fits, otherwise shrink until it fits t
   const h = $('title'), scale = { small: .82, medium: 1, large: 1.2 }[set.size];
   document.documentElement.style.setProperty('--scale', scale);
   h.style.webkitLineClamp = 'unset';
-  const room = $('mid').clientHeight - parseFloat(getComputedStyle($('mid')).paddingTop) - $('scrub').offsetHeight - $('controls').offsetHeight - $('artist').offsetHeight - 42;
+  const used = $('scrub').offsetHeight + $('controls').offsetHeight + $('artist').offsetHeight;
+  const box = getComputedStyle(stage), upright = matchMedia('(orientation:portrait)').matches;
+  const room = upright // height left for the title once everything else has its minimum space
+    ? stage.clientHeight - parseFloat(box.paddingTop) - parseFloat(box.paddingBottom) - $('panel').offsetHeight - document.querySelector('#info header').offsetHeight - used - 36
+    : $('mid').clientHeight - used - 42;
   const full = Math.round((view() === 'clock' ? 27 : 38) * scale), lines = (px, n) => {
     h.style.setProperty('--title', px + 'px');
     return h.scrollHeight <= Math.min(room, px * (n * 1.12 + .16));
