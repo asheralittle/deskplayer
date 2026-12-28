@@ -405,7 +405,14 @@ async function stayAwake() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else { stayAwake(); showClock(); poll(); } });
 
 /* ---------- Start ---------- */
-addEventListener('resize', () => { fit(); draw(); });
+function measure() {
+  const tall = matchMedia('(orientation:portrait)').matches, a = Math.max(screen.width, screen.height), b = Math.min(screen.width, screen.height);
+  const full = navigator.standalone ? Math.max(innerHeight, tall ? a : b) : innerHeight;
+  document.documentElement.style.setProperty('--full', full + 'px');
+  document.documentElement.toggleAttribute('data-short', full - innerHeight > 20);
+}
+measure();
+addEventListener('resize', () => { measure(); fit(); draw(); });
 setInterval(() => { if (!document.hidden && now?.playing) draw(); }, 100);
 setInterval(() => { showClock(); rest(); }, 1000);
 setInterval(stayAwake, 30000); // iOS can drop the request by itself

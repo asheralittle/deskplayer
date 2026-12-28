@@ -10,8 +10,11 @@
 /* Spotify's guidelines: 4px cover corners on phones and tablets, 8px on large screens */
 @media (min-width:1200px) and (min-height:700px){:root{--corner:8px}}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-html{background:var(--field)}
-body{background:linear-gradient(125deg,var(--field) 15%,var(--field2));color:#fff;font:400 17px/1.35 var(--font);
+/* The gradient sits on the page itself and is sized to the real screen (--full, set in app.js),
+   because iOS reports a Home Screen app as shorter than the screen it fills */
+html{background:var(--field2) linear-gradient(125deg,var(--field) 15%,var(--field2)) 0 0/100% var(--full,100vh) no-repeat}
+[data-short]{--sab:12px}
+body{color:#fff;font:400 17px/1.35 var(--font);
   -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:none}
 h1,h2,p{margin:0}
 button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation}
@@ -90,7 +93,7 @@ button[disabled]{opacity:.35;pointer-events:none}
   #tuner{height:46px}#mid{gap:6px}#b-save,#b-shuffle{width:40px;height:40px}#mini{width:52px;height:52px}
 }
 
-#dim{position:fixed;inset:0;background:#000;opacity:.7;z-index:5}
+#dim{position:fixed;inset:0 0 -90px;background:#000;opacity:.7;z-index:5}
 #toast{position:fixed;inset:auto;margin:0;border:0;left:50%;top:calc(14px + var(--sat));translate:-50% -8px;z-index:99;max-width:min(88vw,440px);padding:11px 20px;border-radius:24px;
   background:rgb(250 250 250/.94);color:#1c1c1e;font-size:16px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .25s,translate .25s}
 #toast.on{opacity:1;translate:-50% 0}
