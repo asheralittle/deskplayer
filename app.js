@@ -405,14 +405,19 @@ async function stayAwake() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else { stayAwake(); showClock(); poll(); } });
 
 /* ---------- Start ---------- */
+// An iPhone Home Screen app can be told its page is shorter than the screen it fills, which leaves a bar
+// at the bottom. So the page is stretched to the real screen, and the buttons stay above that strip.
 function measure() {
-  const tall = matchMedia('(orientation:portrait)').matches, a = Math.max(screen.width, screen.height), b = Math.min(screen.width, screen.height);
-  const full = navigator.standalone ? Math.max(innerHeight, tall ? a : b) : innerHeight;
-  document.documentElement.style.setProperty('--full', full + 'px');
-  document.documentElement.toggleAttribute('data-short', full - innerHeight > 20);
+  const root = document.documentElement, app = navigator.standalone || matchMedia('(display-mode:standalone)').matches;
+  const tall = matchMedia('(orientation:portrait)').matches, phone = app && /iPhone|iPad/.test(navigator.userAgent);
+  const full = phone ? Math.max(innerHeight, tall ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height)) : innerHeight;
+  const strip = full - root.clientHeight;
+  root.style.setProperty('--full', full + 'px');
+  if (strip > 8) root.style.setProperty('--sab', strip + 8 + 'px'); else root.style.removeProperty('--sab');
 }
 measure();
 addEventListener('resize', () => { measure(); fit(); draw(); });
+for (const ms of [300, 1200]) setTimeout(() => { measure(); fit(); }, ms); // iOS settles its sizes a moment after launch
 setInterval(() => { if (!document.hidden && now?.playing) draw(); }, 100);
 setInterval(() => { showClock(); rest(); }, 1000);
 setInterval(stayAwake, 30000); // iOS can drop the request by itself
