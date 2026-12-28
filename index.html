@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Desk player</title>
+<meta name="claude:search" content="A full-screen now playing display for a phone on a desk stand, like a car music display or a bedside standby screen. Shows a floating rounded album cover, song title, progress bar and large playback buttons on a soft gradient taken from the cover, in horizontal and vertical layouts. Includes a playlist shelf, a large clock face, up next, a heart button and look settings. Opens with demo songs.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7a2417">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Desk player">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 17.5V6l10-2v11.5" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="6.7" cy="17.6" rx="2.9" ry="2.4"/><ellipse cx="16.7" cy="15.6" rx="2.9" ry="2.4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 5.2v13.6L18.6 12z" stroke="currentColor" stroke-width="2.2"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5.6" y="4" width="4.6" height="16" rx="1.5"/><rect x="13.8" y="4" width="4.6" height="16" rx="1.5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M2.8 7.2v9.6L10.4 12zM13 7.2v9.6L20.6 12z" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M21.2 7.2v9.6L13.6 12zM11 7.2v9.6L3.4 12z" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.3 4.2 12.6a4.9 4.9 0 0 1 0-7 4.9 4.9 0 0 1 7 0l.8.8.8-.8a4.9 4.9 0 0 1 7 0 4.9 4.9 0 0 1 0 7z" stroke="currentColor" stroke-width="1.9"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h2.6c1.5 0 2.9.7 3.7 2l3.4 6c.8 1.3 2.2 2 3.7 2H21M3 17h2.6c1.5 0 2.9-.7 3.7-2M12.7 9c.8-1.3 2.2-2 3.7-2H21M18 4l3 3-3 3M18 14l3 3-3 3" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9" stroke="currentColor" stroke-width="2.2" fill="none"/></symbol>
+  <symbol id="i-lists" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2.2"/></symbol>
+  <symbol id="i-look" viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9" stroke="currentColor" stroke-width="2.2" fill="none"/><circle cx="16" cy="8" r="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8" cy="16" r="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20" fill="none"/></symbol>
+</svg>
+
+<main id="stage" data-view="cover">
+  <section id="panel" aria-label="Cover. Swipe sideways to change song, up or down to switch to the clock.">
+    <svg id="blank" aria-hidden="true"><use href="#i-note"/></svg>
+    <img id="art" alt="" crossorigin="anonymous">
+    <div id="face" aria-hidden="true"><span id="hh"></span><span id="mm"></span></div>
+  </section>
+
+  <section id="info">
+    <header>
+      <p id="corner"></p>
+      <div id="extras">
+        <button id="b-lists" aria-label="Playlists"><svg><use href="#i-lists"/></svg></button>
+        <button id="b-queue" aria-label="Up next"><svg><use href="#i-queue"/></svg></button>
+        <button id="b-look" aria-label="Settings"><svg><use href="#i-look"/></svg></button>
+      </div>
+    </header>
+    <div id="mid">
+      <div id="words">
+        <img id="mini" alt="" crossorigin="anonymous">
+        <div><h1 id="title"></h1><p id="artist"></p></div>
+        <button id="b-shuffle" aria-label="Shuffle" aria-pressed="false"><svg><use href="#i-shuffle"/></svg></button>
+        <button id="b-heart" aria-label="Save song" aria-pressed="false"><svg><use href="#i-heart"/></svg></button>
+      </div>
+      <div id="scrub" role="slider" tabindex="0" aria-label="Song position" aria-valuemin="0">
+        <canvas id="tuner"></canvas>
+        <div id="bar"><div><i></i></div></div>
+        <p id="times"><span id="t-now"></span><span id="t-end"></span></p>
+      </div>
+      <nav id="controls">
+        <button id="b-prev" aria-label="Previous song"><svg><use href="#i-prev"/></svg></button>
+        <button id="b-play" aria-label="Play"><svg><use href="#i-play"/></svg></button>
+        <button id="b-next" aria-label="Next song"><svg><use href="#i-next"/></svg></button>
+      </nav>
+    </div>
+  </section>
+</main>
+
+<div id="dim" hidden></div>
+<p id="toast" role="status" popover="manual"></p>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <header><h2 id="sheet-title"></h2><button id="b-close" aria-label="Close"><svg><use href="#i-close"/></svg></button></header>
+  <div id="sheet-body"></div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
