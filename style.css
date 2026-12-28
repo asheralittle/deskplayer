@@ -19,9 +19,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 svg{display:block;width:25px;height:25px;fill:currentColor;stroke-linejoin:round;stroke-linecap:round}
 
 #stage{display:grid;height:100dvh}
-#panel{position:relative;width:var(--side);height:var(--side);touch-action:none;transition:scale .45s cubic-bezier(.3,1.3,.5,1)}
+#panel{position:relative;width:var(--side);height:var(--side);touch-action:none;transition:scale .9s cubic-bezier(.4,0,.2,1)}
 #art{display:block;width:100%;height:100%;object-fit:contain;border-radius:var(--corner);box-shadow:0 14px 38px rgb(0 0 0/.32);-webkit-user-drag:none;pointer-events:none}
-[data-paused][data-view=cover] #panel{scale:.9}
+[data-paused][data-view=cover] #panel{scale:.955}
 #blank{position:absolute;inset:0;width:100%;height:100%;padding:34%;border-radius:var(--corner);background:rgb(255 255 255/.1);color:rgb(255 255 255/.4);display:none}
 #art[hidden]{display:none}
 #panel:has(#art[hidden]) #blank{display:block}
@@ -122,13 +122,13 @@ button.row:active{opacity:.6}
 
 /* Playlist shelf: slides sideways when horizontal, two across when vertical */
 .wide #sheet-body{display:grid;gap:18px}
-.tile{display:block;scroll-snap-align:start;transition:scale .15s}
+.tile{display:block;transition:scale .15s}
 .tile:active{scale:.95}
 .tile img,.tile .blank{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:var(--corner);background:rgb(255 255 255/.14);margin-bottom:9px}
 .tile[aria-current=true] img,.tile[aria-current=true] .blank{outline:3px solid #fff;outline-offset:3px}
 @media (orientation:portrait){.wide #sheet-body{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;padding:6px 6px 20px}}
 @media (orientation:landscape){
-  .wide #sheet-body{grid-auto-flow:column;grid-auto-columns:min(100dvh - 164px,270px);justify-content:start;align-content:center;overflow:auto hidden;scroll-snap-type:x mandatory;scroll-padding:26px;margin:0 -20px;padding:6px 26px 14px}
+  .wide #sheet-body{grid-auto-flow:column;grid-auto-columns:min(100dvh - 164px,270px);justify-content:start;align-content:center;overflow:auto hidden;margin:0 -20px;padding:6px 26px 14px}
 }
 
 /* Settings */

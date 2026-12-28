@@ -421,7 +421,7 @@ setInterval(() => { showClock(); rest(); }, 1000);
 setInterval(stayAwake, 30000); // iOS can drop the request by itself
 $('sheet-body').addEventListener('wheel', e => { // a mouse wheel moves the playlist shelf sideways
   const s = $('sheet-body');
-  if (s.scrollWidth > s.clientWidth + 1 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); s.scrollBy({ left: e.deltaY }); }
+  if (s.scrollWidth > s.clientWidth + 1 && !e.deltaX) { e.preventDefault(); s.scrollBy({ left: e.deltaY }); }
 }, { passive: false });
 document.fonts?.ready.then(() => { fit(); draw(); });
 if ('serviceWorker' in navigator && !preview) navigator.serviceWorker.register('sw.js').catch(() => {});
