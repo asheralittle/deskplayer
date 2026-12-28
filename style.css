@@ -82,9 +82,12 @@ button[disabled]{opacity:.35;pointer-events:none}
   #info{height:max(var(--side),min(100dvh - 24px,330px))}
 }
 @media (orientation:portrait){
-  #stage{--side:min(100vw - 56px,100dvh - 370px,560px);grid-template-rows:auto minmax(0,1fr);justify-items:center;padding:calc(max(26px,var(--sat)) + 10px) 28px max(12px,var(--sab))}
+  #stage{--side:min(100vw - 56px,100dvh - 370px,560px);grid-template-rows:auto minmax(0,1fr);justify-items:center;padding:calc(max(4px,var(--sat)) + 32px) 28px max(12px,var(--sab))}
   #info{width:100%;max-width:560px}
   #info header{order:2;justify-content:center}
+  /* Title and progress sit under the cover; the buttons float evenly between them and the icons */
+  #mid{justify-content:flex-start;padding-top:clamp(8px,8.5dvh - 36px,38px)}
+  #controls{margin-block:auto}
   #stage[data-corner=clock] #corner,#stage[data-corner=none] #corner{display:none}
   #extras{gap:clamp(8px,8vw,48px)}
 }

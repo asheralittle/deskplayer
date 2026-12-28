@@ -133,7 +133,7 @@ function fit() { // one line if it nearly fits, otherwise shrink until it fits t
   const h = $('title'), scale = { small: .82, medium: 1, large: 1.2 }[set.size];
   document.documentElement.style.setProperty('--scale', scale);
   h.style.webkitLineClamp = 'unset';
-  const room = $('mid').clientHeight - $('scrub').offsetHeight - $('controls').offsetHeight - $('artist').offsetHeight - 34;
+  const room = $('mid').clientHeight - parseFloat(getComputedStyle($('mid')).paddingTop) - $('scrub').offsetHeight - $('controls').offsetHeight - $('artist').offsetHeight - 42;
   const full = Math.round((view() === 'clock' ? 27 : 38) * scale), lines = (px, n) => {
     h.style.setProperty('--title', px + 'px');
     return h.scrollHeight <= Math.min(room, px * (n * 1.12 + .16));
@@ -406,14 +406,14 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) clear
 
 /* ---------- Start ---------- */
 // An iPhone Home Screen app can be told its page is shorter than the screen it fills, which leaves a bar
-// at the bottom. So the page is stretched to the real screen, and the buttons stay above that strip.
+// at the bottom. So the page is stretched to the real screen, and the icons sit just above its bottom edge.
 function measure() {
   const root = document.documentElement, app = navigator.standalone || matchMedia('(display-mode:standalone)').matches;
   const tall = matchMedia('(orientation:portrait)').matches, phone = app && /iPhone|iPad/.test(navigator.userAgent);
   const full = phone ? Math.max(innerHeight, tall ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height)) : innerHeight;
   const strip = full - root.clientHeight;
   root.style.setProperty('--full', full + 'px');
-  if (strip > 8) root.style.setProperty('--sab', strip + 8 + 'px'); else root.style.removeProperty('--sab');
+  if (strip > 8) root.style.setProperty('--sab', Math.max(34, strip - 14) + 'px'); else root.style.removeProperty('--sab');
 }
 measure();
 addEventListener('resize', () => { measure(); fit(); draw(); });
