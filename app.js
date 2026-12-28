@@ -1,4 +1,4 @@
-import { spotify, connect, finishLogin, isConnected, disconnect, getClientId, redirectUri } from './spotify.js';
+import { spotify, connect, finishLogin, isConnected, disconnect } from './spotify.js';
 import { demo } from './demo.js';
 
 const $ = id => document.getElementById(id);
@@ -387,19 +387,9 @@ function account() {
     const text = 'My Desk player settings: ' + Object.entries(set).map(([k, v]) => `${k}=${v}`).join(', ');
     navigator.clipboard.writeText(text).then(() => toast('Copied. Paste it in the chat.'), () => box.append(el('code', { textContent: text })));
   } }), note('This is a preview with demo songs. Spotify connects once the app is on its own web address.')); return box; }
-  const input = el('input', { id: 'client-id', value: getClientId(), placeholder: 'Client ID', autocomplete: 'off', autocapitalize: 'off', spellcheck: false });
-  input.setAttribute('aria-label', 'Client ID');
-  input.onkeydown = e => { if (e.key === 'Enter') box.querySelector('.main').click(); };
-  const link = el('a', { href: 'https://developer.spotify.com/dashboard', target: '_blank', rel: 'noopener', textContent: 'developer.spotify.com/dashboard' });
   box.append(
-    el('ol', {}, el('li', {}, 'Create an app at ', link, ' and choose Web API.'), el('li', { textContent: 'Add this exact redirect address:' })),
-    el('code', { textContent: redirectUri() }),
-    el('button', { className: 'act', textContent: 'Copy address', onclick: () => navigator.clipboard.writeText(redirectUri()).then(() => toast('Copied'), () => toast('Press and hold the address to copy it.')) }),
-    el('ol', { start: 3 }, el('li', { textContent: 'Paste the Client ID here:' })), input,
-    el('button', { className: 'act main', textContent: 'Connect Spotify', onclick: () => {
-      const id = input.value.trim();
-      /^[0-9a-f]{32}$/i.test(id) ? connect(id).catch(() => toast('Login needs an https address.')) : toast('A Client ID is 32 letters and numbers.');
-    } }));
+    note('Log in to see and control what you are playing.'),
+    el('button', { className: 'act main', textContent: 'Connect Spotify', onclick: () => connect().catch(() => toast("Couldn't open the Spotify login. Try again.")) }));
   return box;
 }
 $('b-look').onclick = settings;

@@ -1,6 +1,8 @@
 // Everything that talks to Spotify. demo.js has the same methods with made-up songs,
 // so the screen code in app.js never needs to know which one it is using.
 
+// Tells Spotify which app is asking. This is public by design; the Client Secret is the private one and is never used here.
+const CLIENT_ID = 'c121caf9af0d4ac6b89be4e401c11f81';
 const API = 'https://api.spotify.com/v1';
 const AUTH = 'https://accounts.spotify.com';
 const SCOPES = [
@@ -14,20 +16,18 @@ const store = {
 };
 
 export const redirectUri = () => location.origin + location.pathname.replace(/index\.html$/, '');
-export const getClientId = () => store.get('clientId') || '';
 export const isConnected = () => !!store.get('token');
 export const disconnect = () => store.set('token', null);
 
 const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const random = n => b64(crypto.getRandomValues(new Uint8Array(n)));
 
-export async function connect(clientId) {
+export async function connect() {
   const verifier = random(64), state = random(16);
-  store.set('clientId', clientId);
   store.set('login', { verifier, state });
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
   location.assign(AUTH + '/authorize?' + new URLSearchParams({
-    client_id: clientId, response_type: 'code', redirect_uri: redirectUri(), scope: SCOPES,
+    client_id: CLIENT_ID, response_type: 'code', redirect_uri: redirectUri(), scope: SCOPES,
     state, code_challenge_method: 'S256', code_challenge: b64(new Uint8Array(hash)),
   }));
 }
@@ -44,11 +44,11 @@ export async function finishLogin() {
   try {
     await tokenRequest({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: redirectUri(), code_verifier: login.verifier });
     return { ok: true, message: 'Connected to Spotify.' };
-  } catch { return { ok: false, message: "Spotify didn't finish the login. Check the Client ID and redirect address." }; }
+  } catch { return { ok: false, message: "Spotify didn't finish the login. Try again." }; }
 }
 
 async function tokenRequest(fields) {
-  const res = await fetch(AUTH + '/api/token', { method: 'POST', signal: AbortSignal.timeout?.(10000), body: new URLSearchParams({ client_id: getClientId(), ...fields }) });
+  const res = await fetch(AUTH + '/api/token', { method: 'POST', signal: AbortSignal.timeout?.(10000), body: new URLSearchParams({ client_id: CLIENT_ID, ...fields }) });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(data.error || 'token'), { status: res.status, reason: data.error });
   const old = store.get('token') || {};

@@ -15,7 +15,7 @@ body{background:linear-gradient(125deg,var(--field) 15%,var(--field2));color:#ff
   -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:none}
 h1,h2,p{margin:0}
 button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:14px}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:14px}
 svg{display:block;width:25px;height:25px;fill:currentColor;stroke-linejoin:round;stroke-linecap:round}
 
 #stage{display:grid;height:100dvh}
@@ -141,8 +141,5 @@ button.row:active{opacity:.6}
 .opts .sw[aria-pressed=true]{outline:3px solid #fff;outline-offset:-1px}
 .act{display:block;width:100%;min-height:48px;margin-top:8px;padding:12px;text-align:center;border-radius:14px;background:rgb(255 255 255/.14);font-size:16px;font-weight:600}
 .act.main{background:#fff;color:var(--deep)}
-.set input{display:block;width:100%;height:48px;margin:8px 0;padding:0 14px;border:0;border-radius:14px;background:#fff;color:#1c1c1e;font:16px var(--font);-webkit-user-select:text;user-select:text}
 .set code{display:block;overflow-wrap:anywhere;font:15px/1.4 ui-monospace,Menlo,monospace;margin:6px 0;-webkit-user-select:text;user-select:text}
-.set ol{margin:6px 0;padding-left:22px;font-size:16px}
-.set a{color:inherit}
 @media (prefers-reduced-motion:reduce){*,:root{transition:none!important;animation:none!important}}
