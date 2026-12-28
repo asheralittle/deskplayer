@@ -28,7 +28,7 @@ const go = n => { i = (n + songs.length) % songs.length; at(0); playing = true; 
 
 export const demo = {
   live: false,
-  async state() { if (pos() >= songs[i].dur) go(i + 1); return { ...songs[i], pos: pos(), playing, device, context, shuffle: mixed }; },
+  async state() { if (pos() >= songs[i].dur) go(i + 1); return { ...songs[i], pos: pos(), playing, device, context, shuffle: mixed, no: {} }; },
   async play() { if (!playing) { since = Date.now(); playing = true; } },
   async pause() { base = pos(); playing = false; },
   async next() { go(i + (mixed ? 1 + Math.floor(Math.random() * (songs.length - 1)) : 1)); },

@@ -110,7 +110,7 @@ export const spotify = {
   async state() {
     const p = await call('GET', '/me/player?additional_types=track,episode');
     if (!p?.item) return null;
-    return { ...track(p.item), pos: p.progress_ms || 0, playing: p.is_playing, device: p.device?.name || '', context: p.context?.uri || '', shuffle: !!p.shuffle_state };
+    return { ...track(p.item), pos: p.progress_ms || 0, playing: p.is_playing, device: p.device?.name || '', context: p.context?.uri || '', shuffle: !!p.shuffle_state, no: p.actions?.disallows || {} };
   },
   play: () => call('PUT', '/me/player/play'),
   pause: () => call('PUT', '/me/player/pause'),

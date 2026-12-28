@@ -23,8 +23,8 @@ There are no passwords or keys in these files, so a public repository is fine.
 3. Turn off the iPhone's rotation lock so it can switch between horizontal and vertical.
 
 ## Controls
-- Drag the bar to move through the song.
 - Swipe the cover sideways to change song, or up and down for the big clock.
+- The Spotify logo opens the current song in Spotify.
 
 ## Files
 - `app.js`: the screen, buttons and settings

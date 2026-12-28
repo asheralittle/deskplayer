@@ -15,10 +15,10 @@ const saveSet = () => { try { localStorage.setItem('desk.look2', JSON.stringify(
 let source = isConnected() ? spotify : demo;
 let now = null;          // the song on screen
 let stamp = 0;           // when now.pos was true
-let saved = false, touchedHeart = 0, pausedSince = 0, resting = false, awakeUntil = 0;
-let dragMs = null, version = 0, timer = 0;
+let saved = false, touchedSave = 0, pausedSince = 0, resting = false, awakeUntil = 0;
+let version = 0, timer = 0;
 
-const position = () => !now ? 0 : Math.min(now.dur, dragMs ?? now.pos + (now.playing ? Date.now() - stamp : 0));
+const position = () => !now ? 0 : Math.min(now.dur, now.pos + (now.playing ? Date.now() - stamp : 0));
 const clockText = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
 /* ---------- Asking what's playing ---------- */
@@ -36,7 +36,7 @@ async function poll() {
     if (expected && Date.now() < expected.until && !(next && expected.done(next))) wait = 700;
     else {
       expected = null;
-      if (dragMs === null) accept(next);
+      accept(next);
       if (!next?.playing) wait = 8000;
       else wait = Math.min(5000, Math.max(800, next.dur - next.pos + 600));
     }
@@ -59,8 +59,8 @@ function accept(next) {
   if (changed) {
     saved = false; showSong();
     if (now) {
-      const uri = now.uri, heart = touchedHeart;
-      if (canSave()) source.isSaved(uri).then(v => { if (now?.uri === uri && heart === touchedHeart) { saved = v; showButtons(); } }).catch(() => {});
+      const uri = now.uri, before = touchedSave;
+      if (canSave()) source.isSaved(uri).then(v => { if (now?.uri === uri && before === touchedSave) { saved = v; showButtons(); } }).catch(() => {});
     }
   }
   showButtons(); rest(); draw();
@@ -104,14 +104,28 @@ function showSong() {
   if (!now) paint(null);
   fit();
 }
+const isTalk = () => !!now?.uri.startsWith('spotify:episode:');
+const shelf = () => isTalk() ? 'New Episodes' : 'Liked Songs';
 function showButtons() {
-  const on = !!now?.playing;
+  const on = !!now?.playing, no = now?.no || {};
   stage.toggleAttribute('data-paused', !on);
   $('b-play').querySelector('use').setAttribute('href', on ? '#i-pause' : '#i-play');
   $('b-play').setAttribute('aria-label', on ? 'Pause' : 'Play');
-  $('b-heart').setAttribute('aria-pressed', saved);
-  $('b-heart').setAttribute('aria-label', saved ? 'Remove from saved songs' : 'Save song');
-  $('b-heart').disabled = !canSave(); $('b-shuffle').disabled = !now;
+  $('b-save').setAttribute('aria-pressed', saved);
+  $('b-save').setAttribute('aria-label', saved ? `Remove from ${shelf()}` : `Add to ${shelf()}`);
+  $('b-save').querySelector('use').setAttribute('href', saved ? '#i-added' : '#i-add');
+  $('b-save').disabled = !canSave(); $('b-shuffle').disabled = !now || no.toggling_shuffle;
+  // Buttons Spotify doesn't allow right now are switched off
+  const talk = isTalk();
+  $('b-play').disabled = !!(on ? no.pausing : no.resuming);
+  $('b-prev').disabled = !!(talk ? no.seeking : no.skipping_prev);
+  $('b-next').disabled = !!(talk ? no.seeking : no.skipping_next);
+  for (const [id, song, jumpBy] of [['prev', 'Previous song', 'Back 15 seconds'], ['next', 'Next song', 'Forward 15 seconds']]) {
+    $('b-' + id).setAttribute('aria-label', talk ? jumpBy : song);
+    $('b-' + id).querySelector('use').setAttribute('href', !talk ? '#i-' + id : id === 'prev' ? '#i-back15' : '#i-fwd15');
+  }
+  const page = now?.uri.match(/^spotify:(track|episode):(\w+)$/); // opens the song in Spotify
+  $('b-spotify').href = !source.live ? 'https://open.spotify.com/' : /iPhone|iPad/.test(navigator.userAgent) ? (page ? now.uri : 'spotify:') : 'https://open.spotify.com/' + (page ? page[1] + '/' + page[2] : '');
   $('b-shuffle').setAttribute('aria-pressed', !!now?.shuffle);
 }
 
@@ -191,7 +205,7 @@ const light = (h, s, l) => { // brightness as the eye sees it
 const css = (h, s, l) => `hsl(${Math.round(h)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`;
 
 function paint(img) {
-  let main = [24, .12, .3], other = null;
+  let main = [0, .1, .09], other = null;
   const fixed = { black: [0, 0, 0], red: [8, .75, .4], blue: [222, .7, .4], green: [160, .75, .3], purple: [275, .55, .4] }[set.color];
   if (img) try {
     const c = document.createElement('canvas'); c.width = c.height = 40;
@@ -235,51 +249,31 @@ $('art').addEventListener('error', () => { // try once more in the simplest way;
 });
 
 /* ---------- Buttons and gestures ---------- */
-const togglePlay = () => now?.playing
-  ? command(() => source.pause(), () => { now.pos = position(); stamp = Date.now(); now.playing = false; pausedSince = Date.now(); }, n => !n.playing)
-  : command(() => source.play(), () => { if (now) { stamp = Date.now(); now.playing = true; pausedSince = 0; } }, n => n.playing);
-const skip = d => { const from = now?.uri, pos = position(); command(() => d > 0 ? source.next() : source.prev(), null, n => n.uri !== from || n.pos < Math.min(pos, 4000)); };
+const togglePlay = () => $('b-play').disabled ? 0 : now?.playing
+  ? command(() => source.pause(), () => { now.pos = position(); stamp = Date.now(); now.no = {}; now.playing = false; pausedSince = Date.now(); }, n => !n.playing)
+  : command(() => source.play(), () => { if (now) { now.no = {}; stamp = Date.now(); now.playing = true; pausedSince = 0; } }, n => n.playing);
+const skip = d => { if (now?.no[d > 0 ? 'skipping_next' : 'skipping_prev']) return; const from = now?.uri, pos = position(); command(() => d > 0 ? source.next() : source.prev(), null, n => n.uri !== from || n.pos < Math.min(pos, 4000)); };
 $('b-play').onclick = togglePlay;
-$('b-next').onclick = () => skip(1);
-$('b-prev').onclick = () => skip(-1);
+$('b-next').onclick = () => isTalk() ? jump(15000) : skip(1);
+$('b-prev').onclick = () => isTalk() ? jump(-15000) : skip(-1);
 $('b-shuffle').onclick = () => {
   if (!now) return;
   const on = !now.shuffle;
   command(() => source.shuffle(on), () => { now.shuffle = on; }, n => n.shuffle === on);
 };
-$('b-heart').onclick = async () => {
+$('b-save').onclick = async () => {
   if (!canSave()) return;
   const uri = now.uri, on = !saved;
-  touchedHeart++; saved = on; showButtons();
-  try { await source.save(uri, on); toast(on ? 'Saved' : 'Removed from saved songs'); }
+  touchedSave++; saved = on; showButtons();
+  try { await source.save(uri, on); toast(`${on ? 'Added to' : 'Removed from'} ${shelf()}`); }
   catch (e) { if (now?.uri === uri) { saved = !on; showButtons(); } fail(e); }
 };
 
-let grab = null;
-$('scrub').onpointerdown = e => { if (now) { grab = { x: e.clientX, from: position(), moved: false }; $('scrub').setPointerCapture(e.pointerId); } };
-$('scrub').onpointermove = e => {
-  if (!grab || !now) return;
-  const dx = e.clientX - grab.x;
-  if (!grab.moved && Math.abs(dx) < 5) return;
-  grab.moved = true;
-  const box = $('bar').getBoundingClientRect();
-  const ms = set.progress === 'bar' ? (e.clientX - box.left) / box.width * now.dur : grab.from - dx / PX * 1000;
-  dragMs = Math.max(0, Math.min(now.dur - 1000, ms)); stage.toggleAttribute('data-drag', true); draw();
-};
-const seekTo = ms => command(() => source.seek(ms), () => { now.pos = ms; stamp = Date.now(); }, n => Math.abs(n.pos - ms) < 7000);
-$('scrub').onpointerup = e => {
-  if (grab && now) {
-    const box = $('bar').getBoundingClientRect();
-    if (!grab.moved && set.progress === 'bar') dragMs = Math.max(0, Math.min(now.dur - 1000, (e.clientX - box.left) / box.width * now.dur));
-    const ms = dragMs; dragMs = null;
-    if (ms !== null) seekTo(ms);
-  }
-  grab = null; dragMs = null; stage.removeAttribute('data-drag');
-};
-$('scrub').onpointercancel = () => { grab = dragMs = null; stage.removeAttribute('data-drag'); };
-$('scrub').onkeydown = e => {
-  const d = { ArrowRight: 5000, ArrowLeft: -5000 }[e.key];
-  if (d && now) { e.preventDefault(); e.stopPropagation(); seekTo(Math.max(0, Math.min(now.dur - 1000, position() + d))); }
+// Songs can't be scrubbed, per Spotify's design guidelines. Podcasts get 15-second jumps instead.
+const jump = d => {
+  if (!now || now.no.seeking) return;
+  const ms = Math.max(0, Math.min(now.dur - 1000, position() + d));
+  command(() => source.seek(ms), () => { now.pos = ms; stamp = Date.now(); }, n => Math.abs(n.pos - ms) < 7000);
 };
 
 let swipe = null;
@@ -422,7 +416,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) clear
 
 /* ---------- Start ---------- */
 addEventListener('resize', () => { fit(); draw(); });
-setInterval(() => { if (!document.hidden && now?.playing && dragMs === null) draw(); }, 100);
+setInterval(() => { if (!document.hidden && now?.playing) draw(); }, 100);
 setInterval(() => { showClock(); rest(); }, 1000);
 setInterval(stayAwake, 30000); // iOS can drop the request by itself
 $('sheet-body').addEventListener('wheel', e => { // a mouse wheel moves the playlist shelf sideways
